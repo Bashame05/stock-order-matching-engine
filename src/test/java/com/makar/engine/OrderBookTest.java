@@ -1,8 +1,200 @@
 package com.makar.engine;
 
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class OrderBookTest {
 
+    @Test
+    public void restingBuyLandsAtItsPrice() {
+        Order order = new Order(
+                1,
+                Side.BUY,
+                200,
+                10,
+                1
+
+        );
+        OrderBook book = new OrderBook();
+        book.restOrder(order);
+        List<Order> orderList = book.ordersAtAPrice(order.getOrderPrice(), order.getOrderSide());
+        assertEquals(List.of(order), orderList);
+        assertTrue(book.ordersAtAPrice(order.getOrderPrice(), Side.SELL).isEmpty());
+    }
+
+    @Test
+    public void restingSellLandsAtItsPrice() {
+        Order order = new Order(
+                1,
+                Side.SELL,
+                200,
+                10,
+                1
+
+        );
+        OrderBook book = new OrderBook();
+        book.restOrder(order);
+        List<Order> orderList = book.ordersAtAPrice(order.getOrderPrice(), order.getOrderSide());
+        assertEquals(List.of(order), orderList);
+        assertTrue(book.ordersAtAPrice(order.getOrderPrice(), Side.BUY).isEmpty());
+    }
+
+    @Test
+    public void twoOrdersAtSamePriceKeepArrivalOrderOnSellSide() {
+        Order order1 = new Order(
+                1,
+                Side.SELL,
+                200,
+                10,
+                1
+
+        );
+        Order order2 = new Order(
+                2,
+                Side.SELL,
+                200,
+                10,
+                2
+
+        );
+        OrderBook book = new OrderBook();
+        book.restOrder(order1);
+        book.restOrder(order2);
+        List<Order> orders = book.ordersAtAPrice(order1.getOrderPrice(), order1.getOrderSide());
+        assertEquals(List.of(order1, order2), orders);
+    }
+
+    @Test
+    public void twoOrdersAtSamePriceKeepArrivalOrderOnBuySide() {
+        Order order1 = new Order(
+                1,
+                Side.BUY,
+                200,
+                10,
+                1
+
+        );
+        Order order2 = new Order(
+                2,
+                Side.BUY,
+                200,
+                10,
+                2
+
+        );
+        OrderBook book = new OrderBook();
+        book.restOrder(order1);
+        book.restOrder(order2);
+        List<Order> orders = book.ordersAtAPrice(order1.getOrderPrice(), order1.getOrderSide());
+        assertEquals(List.of(order1, order2), orders);
+    }
+
+    @Test
+    public void differentPricesMakeDifferentLevelsOnSellSide() {
+        Order order1 = new Order(
+                1,
+                Side.SELL,
+                200,
+                10,
+                1
+
+        );
+        Order order2 = new Order(
+                2,
+                Side.SELL,
+                300,
+                10,
+                2
+
+        );
+        Order order3 = new Order(
+                3,
+                Side.SELL,
+                95,
+                10,
+                3
+
+        );
+        OrderBook book = new OrderBook();
+        book.restOrder(order1);
+        book.restOrder(order2);
+        book.restOrder(order3);
+        assertEquals(List.of(order1), book.ordersAtAPrice(order1.getOrderPrice(), order1.getOrderSide()));
+        assertEquals(List.of(order2), book.ordersAtAPrice(order2.getOrderPrice(), order2.getOrderSide()));
+        assertEquals(List.of(order3), book.ordersAtAPrice(order3.getOrderPrice(), order3.getOrderSide()));
+        assertEquals(Optional.of(95L), book.bestSellPrice());
+        assertTrue(book.bestBuyPrice().isEmpty());
+    }
+
+    @Test
+    public void differentPricesMakeDifferentLevelsOnBuySide() {
+        Order order1 = new Order(
+                1,
+                Side.BUY,
+                200,
+                10,
+                1
+
+        );
+        Order order2 = new Order(
+                2,
+                Side.BUY,
+                300,
+                10,
+                2
+
+        );
+        Order order3 = new Order(
+                3,
+                Side.BUY,
+                95,
+                10,
+                3
+
+        );
+        OrderBook book = new OrderBook();
+        book.restOrder(order1);
+        book.restOrder(order2);
+        book.restOrder(order3);
+        assertEquals(List.of(order1), book.ordersAtAPrice(order1.getOrderPrice(), order1.getOrderSide()));
+        assertEquals(List.of(order2), book.ordersAtAPrice(order2.getOrderPrice(), order2.getOrderSide()));
+        assertEquals(List.of(order3), book.ordersAtAPrice(order3.getOrderPrice(), order3.getOrderSide()));
+        assertEquals(Optional.of(300L), book.bestBuyPrice());
+        assertTrue(book.bestSellPrice().isEmpty());
+    }
+
+    @Test
+    public void partlyFilledOrderRestsWithRemainingQuantityOnBuyAndSellSide() {
+        Order order1 = new Order(
+                1,
+                Side.SELL,
+                200,
+                10,
+                1
+
+        );
+        Order order2 = new Order(
+                1,
+                Side.BUY,
+                100,
+                10,
+                1
+
+        );
+        OrderBook book = new OrderBook();
+        book.restOrder(order1);
+        book.restOrder(order2);
+        order1.fill(5);
+        order2.fill(5);
+        assertEquals(5
+                , book.ordersAtAPrice(order1.getOrderPrice(), order1.getOrderSide()).get(0).getRemainingQuantity());
+        assertEquals(5
+                , book.ordersAtAPrice(order2.getOrderPrice(), order2.getOrderSide()).get(0).getRemainingQuantity());
+        assertFalse(order1.isFilled());
+        assertFalse(order2.isFilled());
+    }
 }
