@@ -191,10 +191,85 @@ public class OrderBookTest {
         order1.fill(5);
         order2.fill(5);
         assertEquals(5
-                , book.ordersAtAPrice(order1.getOrderPrice(), order1.getOrderSide()).get(0).getRemainingQuantity());
+                , book.ordersAtAPrice(order1.getOrderPrice(), order1.getOrderSide()).getFirst().getRemainingQuantity());
         assertEquals(5
-                , book.ordersAtAPrice(order2.getOrderPrice(), order2.getOrderSide()).get(0).getRemainingQuantity());
+                , book.ordersAtAPrice(order2.getOrderPrice(), order2.getOrderSide()).getFirst().getRemainingQuantity());
         assertFalse(order1.isFilled());
         assertFalse(order2.isFilled());
     }
+
+    @Test
+    public void nullAndFilledOrderIsRejected(){
+        Order order1 = new Order(1,
+                Side.SELL,
+                200,
+                10,
+                1
+        );
+        order1.fill(10);
+        OrderBook book = new OrderBook();
+        assertThrows(IllegalArgumentException.class, () -> book.restOrder(order1));
+        NullPointerException exception = assertThrows(NullPointerException.class, () -> book.restOrder(null));
+        assertEquals("Order cannot be null",exception.getMessage());
+    }
+    @Test
+    public void rejectedOrderLeavesTheBookUnchanged(){
+        Order order1 = new Order(
+                1,
+                Side.SELL,
+                200,
+                10,
+                1
+        );
+        Order order2 = new Order(
+                2,
+                Side.SELL,
+                200,
+                10,
+                2
+        );
+        order2.fill(10);
+        OrderBook book = new OrderBook();
+        book.restOrder(order1);
+        assertThrows(NullPointerException.class, () -> book.restOrder(null));
+        assertThrows(IllegalArgumentException.class, () -> book.restOrder(order2));
+        assertEquals(List.of(order1), book.ordersAtAPrice(order1.getOrderPrice(), order1.getOrderSide()));
+        assertTrue(book.ordersAtAPrice(order1.getOrderPrice(), Side.BUY).isEmpty());
+    }
+    @Test
+    public void emptyBookHasNoBestBuyOrSell(){
+        OrderBook book = new OrderBook();
+        assertFalse(book.bestBuyPrice().isPresent());
+        assertFalse(book.bestSellPrice().isPresent());
+    }
+    @Test
+    public void ordersAtPriceReturnsAnEmptyListForAPriceWithNoOrders(){
+        OrderBook book = new OrderBook();
+        assertTrue(book.ordersAtAPrice(100, Side.SELL).isEmpty());
+        assertTrue(book.ordersAtAPrice(100, Side.BUY).isEmpty());
+    }
+    @Test
+    public void changingReturnedListDoesntChangeTheOriginalBook(){
+        Order order1 = new Order(
+                1,
+                Side.SELL,
+                200,
+                10,
+                1
+        );
+        Order order2 = new Order(
+                2,
+                Side.SELL,
+                200,
+                10,
+                2
+        );
+        OrderBook book = new OrderBook();
+        book.restOrder(order1);
+        book.restOrder(order2);
+        List<Order> orders = book.ordersAtAPrice(200, Side.SELL);
+        assertThrows(UnsupportedOperationException.class,()->orders.remove(order1));
+        assertEquals(List.of(order1,order2), book.ordersAtAPrice(200, Side.SELL));
+    }
+
 }
