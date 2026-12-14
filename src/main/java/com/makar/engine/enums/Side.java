@@ -1,4 +1,4 @@
-package com.makar.engine;
+package com.makar.engine.enums;
 
 public enum Side {
     BUY,

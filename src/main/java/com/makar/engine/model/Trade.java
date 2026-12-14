@@ -1,4 +1,4 @@
-package com.makar.engine;
+package com.makar.engine.model;
 
 public record Trade(
         long buyOrderId,

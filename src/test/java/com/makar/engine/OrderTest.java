@@ -1,5 +1,7 @@
 package com.makar.engine;
 
+import com.makar.engine.enums.Side;
+import com.makar.engine.model.Order;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 

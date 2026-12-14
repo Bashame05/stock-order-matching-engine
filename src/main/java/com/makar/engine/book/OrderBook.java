@@ -1,4 +1,7 @@
-package com.makar.engine;
+package com.makar.engine.book;
+
+import com.makar.engine.enums.Side;
+import com.makar.engine.model.Order;
 
 import java.util.*;
 
@@ -20,7 +23,7 @@ public class OrderBook {
             throw new IllegalArgumentException("Order is already filled and cannot be added");
         }
         NavigableMap<Long,Deque<Order>> map;
-        if(order.getOrderSide()==Side.BUY){
+        if(order.getOrderSide()== Side.BUY){
             map = buyOrders;
         }else{
             map = sellOrders;

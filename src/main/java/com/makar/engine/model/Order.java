@@ -1,4 +1,6 @@
-package com.makar.engine;
+package com.makar.engine.model;
+
+import com.makar.engine.enums.Side;
 
 public class Order {
     private final long orderId;
