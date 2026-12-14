@@ -1,6 +1,5 @@
-package com.makar.engine;
+package com.makar.engine.model;
 
-import com.makar.engine.model.Trade;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 

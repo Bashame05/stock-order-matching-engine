@@ -1,6 +1,5 @@
-package com.makar.engine;
+package com.makar.engine.book;
 
-import com.makar.engine.book.OrderBook;
 import com.makar.engine.enums.Side;
 import com.makar.engine.model.Order;
 import org.junit.jupiter.api.Test;
