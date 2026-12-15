@@ -63,4 +63,20 @@ class OrderBook {
         }
         return orders.stream().toList();
     }
+
+    Optional<Order> peekFirstOrderAtBestPrice(Side side) {
+        if(side==null){
+            throw new NullPointerException("Side cannot be null");
+        }
+        NavigableMap<Long, Deque<Order>> map;
+        if (side == Side.BUY) {
+            map = buyOrders;
+        }else{
+            map = sellOrders;
+        }
+        if (map.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(map.firstEntry().getValue().getFirst());
+    }
 }

@@ -273,5 +273,88 @@ public class OrderBookTest {
         assertThrows(UnsupportedOperationException.class,()->orders.remove(order1));
         assertEquals(List.of(order1,order2), book.ordersAtAPrice(200, Side.SELL));
     }
+    private Order newOrder(long id, Side side, long price) {
+        return new Order(id, side, price, 10, id);
+    }
 
+    @Test
+    public void peekOnEmptySideReturnsEmpty() {
+        OrderBook book = new OrderBook();
+        assertEquals(Optional.empty(), book.peekFirstOrderAtBestPrice(Side.BUY));
+        assertEquals(Optional.empty(), book.peekFirstOrderAtBestPrice(Side.SELL));
+    }
+
+    @Test
+    public void peekBuyReturnsOrderAtHighestPrice() {
+        OrderBook book = new OrderBook();
+        Order o1 = newOrder(1, Side.BUY, 100);
+        Order o2 = newOrder(2, Side.BUY, 102);
+        Order o3 = newOrder(3, Side.BUY, 101);
+        book.restOrder(o1);
+        book.restOrder(o2);
+        book.restOrder(o3);
+        assertEquals(Optional.of(o2), book.peekFirstOrderAtBestPrice(Side.BUY));
+    }
+
+    @Test
+    public void peekSellReturnsOrderAtLowestPrice() {
+        OrderBook book = new OrderBook();
+        Order o1 = newOrder(1, Side.SELL, 102);
+        Order o2 = newOrder(2, Side.SELL, 100);
+        Order o3 = newOrder(3, Side.SELL, 101);
+        book.restOrder(o1);
+        book.restOrder(o2);
+        book.restOrder(o3);
+        assertEquals(Optional.of(o2), book.peekFirstOrderAtBestPrice(Side.SELL));
+    }
+
+    @Test
+    public void peekReturnsEarliestOrderAtBestPrice() {
+        OrderBook book = new OrderBook();
+        Order first = newOrder(1, Side.BUY, 100);
+        Order second = newOrder(2, Side.BUY, 100);
+        book.restOrder(first);
+        book.restOrder(second);
+        assertEquals(Optional.of(first), book.peekFirstOrderAtBestPrice(Side.BUY));
+    }
+
+    @Test
+    public void peekDoesNotRemoveAnything() {
+        OrderBook book = new OrderBook();
+        Order first = newOrder(1, Side.BUY, 100);
+        Order second = newOrder(2, Side.BUY, 100);
+        book.restOrder(first);
+        book.restOrder(second);
+        book.peekFirstOrderAtBestPrice(Side.BUY);
+        assertEquals(Optional.of(first), book.peekFirstOrderAtBestPrice(Side.BUY));
+        assertEquals(List.of(first, second), book.ordersAtAPrice(100, Side.BUY));
+    }
+
+    @Test
+    public void peekOnlyLooksAtTheGivenSide() {
+        OrderBook book = new OrderBook();
+        Order buy = newOrder(1, Side.BUY, 100);
+        Order sell = newOrder(2, Side.SELL, 200);
+        book.restOrder(buy);
+        book.restOrder(sell);
+        assertEquals(Optional.of(buy), book.peekFirstOrderAtBestPrice(Side.BUY));
+        assertEquals(Optional.of(sell), book.peekFirstOrderAtBestPrice(Side.SELL));
+    }
+
+    @Test
+    public void peekReturnsTheLiveOrder() {
+        OrderBook book = new OrderBook();
+        Order order = newOrder(1, Side.SELL, 100);
+        book.restOrder(order);
+        book.peekFirstOrderAtBestPrice(Side.SELL).get().fill(4);
+        assertEquals(6, book.ordersAtAPrice(100, Side.SELL).getFirst().getRemainingQuantity());
+    }
+
+    @Test
+    public void peekWithNullSideThrows() {
+        OrderBook book = new OrderBook();
+        NullPointerException ex = assertThrows(NullPointerException.class,
+                () -> book.peekFirstOrderAtBestPrice(null));
+        assertEquals("Side cannot be null", ex.getMessage());
+    }
 }
