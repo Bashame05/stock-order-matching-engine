@@ -357,4 +357,48 @@ public class OrderBookTest {
                 () -> book.peekFirstOrderAtBestPrice(null));
         assertEquals("Side cannot be null", ex.getMessage());
     }
+
+    @Test
+    public void onlyRemovesTheFirstOrderAndNextBecomesFirst(){
+        OrderBook book = new OrderBook();
+        Order first = newOrder(1,Side.BUY, 100);
+        Order second = newOrder(2,Side.BUY,100);
+        book.restOrder(first);
+        book.restOrder(second);
+        assertEquals(1,book.removeFirstOrderAtBestPrice(Side.BUY));
+        assertEquals(Optional.of(second),book.peekFirstOrderAtBestPrice(Side.BUY));
+        assertEquals(List.of(second),book.ordersAtAPrice(100, Side.BUY));
+    }
+    @Test
+    public void removingTheLastOrderAtAPriceRemovesThePriceLevel(){
+        OrderBook book = new OrderBook();
+        Order first = newOrder(1,Side.BUY, 100);
+        Order second = newOrder(2,Side.BUY, 99);
+        book.restOrder(first);
+        book.restOrder(second);
+        assertEquals(1,book.removeFirstOrderAtBestPrice(Side.BUY));
+        assertEquals(Optional.of(99L),book.bestBuyPrice());
+        assertEquals(2,book.removeFirstOrderAtBestPrice(Side.BUY));
+        assertEquals(Optional.empty(),book.bestBuyPrice());
+        assertEquals(List.of(),book.ordersAtAPrice(100, Side.BUY));
+    }
+    @Test
+    public void removeOnlyAffectsTheIntendedSide(){
+        OrderBook book = new OrderBook();
+        Order first = newOrder(1,Side.BUY, 100);
+        Order second = newOrder(2,Side.SELL, 200);
+        book.restOrder(first);
+        book.restOrder(second);
+        assertEquals(2,book.removeFirstOrderAtBestPrice(Side.SELL));
+        assertEquals(Optional.empty(),book.bestSellPrice());
+        assertEquals(Optional.of(first),book.peekFirstOrderAtBestPrice(Side.BUY));
+    }
+    @Test
+    public void emptySideThrows(){
+        OrderBook book = new OrderBook();
+        Exception exception1 = assertThrows(IllegalStateException.class, () -> book.removeFirstOrderAtBestPrice(Side.SELL));
+        assertEquals("Nothing to remove", exception1.getMessage());
+        Exception exception2 = assertThrows(IllegalStateException.class, () -> book.removeFirstOrderAtBestPrice(Side.BUY));
+        assertEquals("Nothing to remove", exception2.getMessage());
+    }
 }

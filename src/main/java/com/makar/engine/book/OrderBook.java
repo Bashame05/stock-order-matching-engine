@@ -14,7 +14,18 @@ class OrderBook {
         this.sellOrders = new TreeMap<>();
 
     }
-
+    private NavigableMap<Long, Deque<Order>> mapFor(Side side) {
+        if (side == null) {
+            throw new NullPointerException("Side cannot be null");
+        }
+        NavigableMap<Long, Deque<Order>> map;
+        if (side == Side.BUY) {
+            map = buyOrders;
+        }else{
+            map = sellOrders;
+        }
+        return map;
+    }
     void restOrder(Order order) {
         if (order == null) {
             throw new NullPointerException("Order cannot be null");
@@ -22,12 +33,7 @@ class OrderBook {
         if (order.isFilled()) {
             throw new IllegalArgumentException("Order is already filled and cannot be added");
         }
-        NavigableMap<Long, Deque<Order>> map;
-        if (order.getOrderSide() == Side.BUY) {
-            map = buyOrders;
-        } else {
-            map = sellOrders;
-        }
+        NavigableMap<Long, Deque<Order>> map = mapFor(order.getOrderSide());
         map.computeIfAbsent(order.getOrderPrice(), price -> new ArrayDeque<>()).add(order);
     }
 
@@ -52,12 +58,8 @@ class OrderBook {
         if (side == null) {
             throw new NullPointerException("Side cannot be null");
         }
-        Deque<Order> orders;
-        if (side == Side.BUY) {
-            orders = buyOrders.get(price);
-        } else {
-            orders = sellOrders.get(price);
-        }
+        NavigableMap<Long, Deque<Order>> map = mapFor(side);
+        Deque<Order> orders = map.get(price);
         if (orders == null) {
             return List.of();
         }
@@ -65,18 +67,24 @@ class OrderBook {
     }
 
     Optional<Order> peekFirstOrderAtBestPrice(Side side) {
-        if(side==null){
-            throw new NullPointerException("Side cannot be null");
-        }
-        NavigableMap<Long, Deque<Order>> map;
-        if (side == Side.BUY) {
-            map = buyOrders;
-        }else{
-            map = sellOrders;
-        }
+        NavigableMap<Long, Deque<Order>> map = mapFor(side);
         if (map.isEmpty()) {
             return Optional.empty();
         }
         return Optional.of(map.firstEntry().getValue().getFirst());
     }
+    long removeFirstOrderAtBestPrice(Side side){
+        NavigableMap<Long, Deque<Order>> map = mapFor(side);
+        if (map.isEmpty()) {
+            throw new IllegalStateException("Nothing to remove");
+        }
+        Map.Entry<Long, Deque<Order>> entry = map.firstEntry();
+        Deque<Order> orders = entry.getValue();
+        long orderId = orders.removeFirst().getOrderId();
+        if(orders.isEmpty()){
+            map.remove(entry.getKey());
+        }
+        return orderId;
+    }
+
 }
