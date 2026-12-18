@@ -21,13 +21,13 @@ public class TradeTest {
     public void twoSameTradesAreEqual(){
         Trade trade1 = new Trade(
                 1,
-                1,
+                2,
                 200,
                 10
         );
         Trade trade2 = new Trade(
                 1,
-                1,
+                2,
                 200,
                 10
         );
@@ -38,13 +38,13 @@ public class TradeTest {
     public void twoDifferentTradesAreNotEqual(){
         Trade trade1 = new Trade(
                 1,
-                1,
+                2,
                 200,
                 10
         );
         Trade trade2 = new Trade(
-                1,
-                2,
+                3,
+                4,
                 200,
                 10
         );
