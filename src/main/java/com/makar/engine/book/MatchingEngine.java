@@ -2,6 +2,7 @@ package com.makar.engine.book;
 
 import com.makar.engine.enums.OrderStatus;
 import com.makar.engine.enums.Side;
+import com.makar.engine.model.CancellationResult;
 import com.makar.engine.model.Order;
 import com.makar.engine.model.OrderResult;
 import com.makar.engine.model.Trade;
@@ -92,4 +93,8 @@ public class MatchingEngine {
     stop when the incoming order is either filled or no trade is possible
     only after the loop ends we finally rest the order if it still has quantity left
     and decide the final status */
+
+    public CancellationResult cancelOrder(long orderId){
+        return  orderBook.cancelOrder(orderId);
+    }
 }

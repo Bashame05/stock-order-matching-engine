@@ -6,6 +6,6 @@ public record CancellationResult(
         Long orderId,
         CancellationStatus cancellationStatus,
         int originalQuantity,
-        int remainingQuantity
+        int cancelledQuantity
 ) {
 }
