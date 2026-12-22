@@ -402,4 +402,19 @@ public class OrderBookTest {
         Exception exception2 = assertThrows(IllegalStateException.class, () -> book.removeFirstOrderAtBestPrice(Side.BUY));
         assertEquals("Nothing to remove", exception2.getMessage());
     }
+    @Test
+    public void marketOrderCannotBeRestedAndThrows(){
+        Order order = new Order(
+                1,
+                OrderType.MARKET,
+                Side.BUY,
+                0,
+                10,
+                1
+        );
+        OrderBook book = new OrderBook();
+        Exception e = assertThrows(IllegalStateException.class,()->book.restOrder(order));
+        assertEquals("OrderType MARKET cannot be rested", e.getMessage());
+        assertEquals(Optional.empty(),book.bestBuyPrice());
+    }
 }

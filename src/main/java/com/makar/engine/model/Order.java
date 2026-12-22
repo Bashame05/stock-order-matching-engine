@@ -79,6 +79,7 @@ public class Order {
     public String toString() {
         return "Order{" +
                 "orderId=" + orderId +
+                ", orderType=" + orderType +
                 ", orderSide=" + orderSide +
                 ", orderPrice=" + orderPrice +
                 ", originalQuantity=" + originalQuantity +

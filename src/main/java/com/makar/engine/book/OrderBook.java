@@ -1,6 +1,7 @@
 package com.makar.engine.book;
 
 import com.makar.engine.enums.CancellationStatus;
+import com.makar.engine.enums.OrderType;
 import com.makar.engine.enums.Side;
 import com.makar.engine.model.CancellationResult;
 import com.makar.engine.model.Order;
@@ -33,6 +34,9 @@ class OrderBook {
     void restOrder(Order order) {
         if (order == null) {
             throw new NullPointerException("Order cannot be null");
+        }
+        if(order.getOrderType() == OrderType.MARKET){
+            throw new IllegalStateException("OrderType MARKET cannot be rested");
         }
         if (order.isFilled()) {
             throw new IllegalArgumentException("Order is already filled and cannot be added");
