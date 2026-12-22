@@ -1,5 +1,6 @@
 package com.makar.engine.model;
 
+import com.makar.engine.enums.OrderType;
 import com.makar.engine.enums.Side;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -8,7 +9,7 @@ public class FillingTest {
     @Test
     void partialFillReducesRemainingAndStaysOpen(){
         Order order = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.BUY,
                 200,
                 10,
@@ -22,7 +23,7 @@ public class FillingTest {
     @Test
     void fullFillClosesTheOrder(){
         Order order = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.BUY,
                 200,
                 10,
@@ -35,7 +36,7 @@ public class FillingTest {
     @Test
     void twoPartialFillsAddUp(){
         Order order = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.BUY,
                 200,
                 10,
@@ -50,7 +51,7 @@ public class FillingTest {
     @Test
     void overFillThrows(){
         Order order = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.BUY,
                 200,
                 10,
@@ -63,7 +64,7 @@ public class FillingTest {
     @Test
     void negativeFillThrows(){
         Order order = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.BUY,
                 200,
                 10,
@@ -76,7 +77,7 @@ public class FillingTest {
     @Test
     void zeroFillThrows(){
         Order order = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.BUY,
                 200,
                 10,
@@ -89,7 +90,7 @@ public class FillingTest {
     @Test
     void eightThenFiveCase(){
         Order order = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.BUY,
                 200,
                 10,
@@ -103,7 +104,7 @@ public class FillingTest {
     @Test
     void failedFillLeavesTheOrderUnchanged(){
         Order order = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.BUY,
                 200,
                 10,
@@ -117,7 +118,7 @@ public class FillingTest {
     @Test
     void fillExactlyAfterPartialFIll(){
         Order order = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.BUY,
                 200,
                 10,

@@ -1,23 +1,36 @@
 package com.makar.engine.model;
 
+import com.makar.engine.enums.OrderType;
 import com.makar.engine.enums.Side;
 
 public class Order {
     private final long orderId;
+    private final OrderType orderType;
     private final Side orderSide;
     private final long orderPrice;
     private final int originalQuantity;
     private int remainingQuantity;
     private final long arrivalSequenceNumber;
 
-    public Order(long orderId, Side orderSide, long orderPrice, int originalQuantity, long arrivalSequenceNumber) {
+    public Order(long orderId,OrderType orderType, Side orderSide, long orderPrice, int originalQuantity, long arrivalSequenceNumber) {
         this.orderId = orderId;
+        if(orderType == null){
+            throw new NullPointerException("OrderType cannot be null");
+        }
+        this.orderType = orderType;
         if (orderSide == null) {
             throw new NullPointerException("orderSide is null");
         }
         this.orderSide = orderSide;
-        if(orderPrice <= 0) {
-            throw new IllegalArgumentException("Price must be greater than zero");
+        if(orderType == OrderType.LIMIT) {
+            if(orderPrice <= 0) {
+                throw new IllegalArgumentException("Price for limit orders must be greater than zero");
+            }
+        }
+        if(orderType == OrderType.MARKET) {
+            if(orderPrice != 0){
+                throw new IllegalArgumentException("Price for market orders must be zero");
+            }
         }
         this.orderPrice = orderPrice;
         if(originalQuantity <= 0) {
@@ -72,5 +85,9 @@ public class Order {
                 ", remainingQuantity=" + remainingQuantity +
                 ", arrivalSequenceNumber=" + arrivalSequenceNumber +
                 '}';
+    }
+
+    public OrderType getOrderType() {
+        return orderType;
     }
 }

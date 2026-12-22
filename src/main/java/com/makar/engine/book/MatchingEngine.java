@@ -1,6 +1,7 @@
 package com.makar.engine.book;
 
 import com.makar.engine.enums.OrderStatus;
+import com.makar.engine.enums.OrderType;
 import com.makar.engine.enums.Side;
 import com.makar.engine.model.CancellationResult;
 import com.makar.engine.model.Order;
@@ -28,7 +29,7 @@ public class MatchingEngine {
                                   long price,
                                   int quantity){
         Order order = new Order(
-                nextOrderId,
+                nextOrderId, OrderType.LIMIT,
                 side,
                 price,
                 quantity,

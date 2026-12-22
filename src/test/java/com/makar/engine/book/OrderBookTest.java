@@ -1,5 +1,6 @@
 package com.makar.engine.book;
 
+import com.makar.engine.enums.OrderType;
 import com.makar.engine.enums.Side;
 import com.makar.engine.model.Order;
 import org.junit.jupiter.api.Test;
@@ -14,7 +15,7 @@ public class OrderBookTest {
     @Test
     public void restingBuyLandsAtItsPrice() {
         Order order = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.BUY,
                 200,
                 10,
@@ -31,7 +32,7 @@ public class OrderBookTest {
     @Test
     public void restingSellLandsAtItsPrice() {
         Order order = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.SELL,
                 200,
                 10,
@@ -48,7 +49,7 @@ public class OrderBookTest {
     @Test
     public void twoOrdersAtSamePriceKeepArrivalOrderOnSellSide() {
         Order order1 = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.SELL,
                 200,
                 10,
@@ -56,7 +57,7 @@ public class OrderBookTest {
 
         );
         Order order2 = new Order(
-                2,
+                2, OrderType.LIMIT,
                 Side.SELL,
                 200,
                 10,
@@ -73,7 +74,7 @@ public class OrderBookTest {
     @Test
     public void twoOrdersAtSamePriceKeepArrivalOrderOnBuySide() {
         Order order1 = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.BUY,
                 200,
                 10,
@@ -81,7 +82,7 @@ public class OrderBookTest {
 
         );
         Order order2 = new Order(
-                2,
+                2, OrderType.LIMIT,
                 Side.BUY,
                 200,
                 10,
@@ -98,7 +99,7 @@ public class OrderBookTest {
     @Test
     public void differentPricesMakeDifferentLevelsOnSellSide() {
         Order order1 = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.SELL,
                 200,
                 10,
@@ -106,7 +107,7 @@ public class OrderBookTest {
 
         );
         Order order2 = new Order(
-                2,
+                2, OrderType.LIMIT,
                 Side.SELL,
                 300,
                 10,
@@ -114,7 +115,7 @@ public class OrderBookTest {
 
         );
         Order order3 = new Order(
-                3,
+                3, OrderType.LIMIT,
                 Side.SELL,
                 95,
                 10,
@@ -135,7 +136,7 @@ public class OrderBookTest {
     @Test
     public void differentPricesMakeDifferentLevelsOnBuySide() {
         Order order1 = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.BUY,
                 200,
                 10,
@@ -143,7 +144,7 @@ public class OrderBookTest {
 
         );
         Order order2 = new Order(
-                2,
+                2, OrderType.LIMIT,
                 Side.BUY,
                 300,
                 10,
@@ -151,7 +152,7 @@ public class OrderBookTest {
 
         );
         Order order3 = new Order(
-                3,
+                3, OrderType.LIMIT,
                 Side.BUY,
                 95,
                 10,
@@ -172,7 +173,7 @@ public class OrderBookTest {
     @Test
     public void partlyFilledOrderRestsWithRemainingQuantityOnBuyAndSellSide() {
         Order order1 = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.SELL,
                 200,
                 10,
@@ -180,7 +181,7 @@ public class OrderBookTest {
 
         );
         Order order2 = new Order(
-                2,
+                2, OrderType.LIMIT,
                 Side.BUY,
                 100,
                 10,
@@ -202,7 +203,7 @@ public class OrderBookTest {
 
     @Test
     public void nullAndFilledOrderIsRejected(){
-        Order order1 = new Order(1,
+        Order order1 = new Order(1, OrderType.LIMIT,
                 Side.SELL,
                 200,
                 10,
@@ -217,14 +218,14 @@ public class OrderBookTest {
     @Test
     public void rejectedOrderLeavesTheBookUnchanged(){
         Order order1 = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.SELL,
                 200,
                 10,
                 1
         );
         Order order2 = new Order(
-                2,
+                2, OrderType.LIMIT,
                 Side.SELL,
                 200,
                 10,
@@ -253,14 +254,14 @@ public class OrderBookTest {
     @Test
     public void changingReturnedListDoesntChangeTheOriginalBook(){
         Order order1 = new Order(
-                1,
+                1, OrderType.LIMIT,
                 Side.SELL,
                 200,
                 10,
                 1
         );
         Order order2 = new Order(
-                2,
+                2, OrderType.LIMIT,
                 Side.SELL,
                 200,
                 10,
@@ -274,7 +275,7 @@ public class OrderBookTest {
         assertEquals(List.of(order1,order2), book.ordersAtAPrice(200, Side.SELL));
     }
     private Order newOrder(long id, Side side, long price) {
-        return new Order(id, side, price, 10, id);
+        return new Order(id, OrderType.LIMIT, side, price, 10, id);
     }
 
     @Test
