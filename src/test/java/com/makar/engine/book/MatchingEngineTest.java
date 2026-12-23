@@ -15,7 +15,7 @@ public class MatchingEngineTest {
     @Test
     public void buyOrderOnEmptyBookRestsAndReturnsNew(){
         MatchingEngine engine = new MatchingEngine();
-        OrderResult result = engine.placeOrder(Side.BUY,190,10);
+        OrderResult result = engine.placeLimitOrder(Side.BUY,190,10);
         assertEquals(1,result.orderId());
         assertEquals(List.of(),result.tradeList());
         assertEquals(10,result.remainingQuantity());
@@ -31,7 +31,7 @@ public class MatchingEngineTest {
     @Test
     public void sellOrderOnEmptyBookRestsAndReturnsNew(){
         MatchingEngine engine = new MatchingEngine();
-        OrderResult result = engine.placeOrder(Side.SELL,190,10);
+        OrderResult result = engine.placeLimitOrder(Side.SELL,190,10);
         assertEquals(1,result.orderId());
         assertEquals(List.of(),result.tradeList());
         assertEquals(10,result.remainingQuantity());
@@ -47,8 +47,8 @@ public class MatchingEngineTest {
     @Test
     public void idsAndArrivalSequenceNumberIncrementCorrectly(){
         MatchingEngine engine = new MatchingEngine();
-        OrderResult result1 = engine.placeOrder(Side.SELL,190,10);
-        OrderResult result2 = engine.placeOrder(Side.SELL,190,12);
+        OrderResult result1 = engine.placeLimitOrder(Side.SELL,190,10);
+        OrderResult result2 = engine.placeLimitOrder(Side.SELL,190,12);
         OrderBook book = engine.getOrderBook();
         assertEquals(1,result1.orderId());
         assertEquals(2,result2.orderId());
@@ -59,8 +59,8 @@ public class MatchingEngineTest {
     @Test
     public void badOrderBurnsNothing(){
         MatchingEngine engine = new MatchingEngine();
-        assertThrows(IllegalArgumentException.class, () -> engine.placeOrder(Side.SELL,0,10));
-        OrderResult result = engine.placeOrder(Side.SELL,120,10);
+        assertThrows(IllegalArgumentException.class, () -> engine.placeLimitOrder(Side.SELL,0,10));
+        OrderResult result = engine.placeLimitOrder(Side.SELL,120,10);
         assertEquals(1,result.orderId());
         OrderBook book = engine.getOrderBook();
         assertEquals(1,book.ordersAtAPrice(120,Side.SELL).getFirst().getArrivalSequenceNumber());
@@ -69,9 +69,9 @@ public class MatchingEngineTest {
     @Test
     public void buyPricedBelowBestSellRestsWithoutTrading(){
         MatchingEngine engine = new MatchingEngine();
-        OrderResult result1 = engine.placeOrder(Side.SELL,190,10);
-        OrderResult result2 = engine.placeOrder(Side.SELL,180,12);
-        OrderResult result3 = engine.placeOrder(Side.BUY,150,10);
+        OrderResult result1 = engine.placeLimitOrder(Side.SELL,190,10);
+        OrderResult result2 = engine.placeLimitOrder(Side.SELL,180,12);
+        OrderResult result3 = engine.placeLimitOrder(Side.BUY,150,10);
         OrderBook book = engine.getOrderBook();
         List<Order> buyOrderList = book.ordersAtAPrice(150,Side.BUY);
         assertEquals(1, buyOrderList.size());

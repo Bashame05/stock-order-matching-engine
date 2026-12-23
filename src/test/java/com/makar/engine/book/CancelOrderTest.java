@@ -18,7 +18,7 @@ public class CancelOrderTest {
     @Test
     public void cancelOnlyOrderAtAPrice(){
         MatchingEngine engine = new MatchingEngine();
-        OrderResult result = engine.placeOrder(Side.BUY,100,10);
+        OrderResult result = engine.placeLimitOrder(Side.BUY,100,10);
         OrderBook book = engine.getOrderBook();
         assertEquals(Optional.of(100L),book.bestBuyPrice());
         CancellationResult cancellationResult = engine.cancelOrder(result.orderId());
@@ -33,9 +33,9 @@ public class CancelOrderTest {
     public void cancelMiddleOrderAtAPriceLevel(){
         MatchingEngine engine = new MatchingEngine();
         OrderBook book = engine.getOrderBook();
-        OrderResult r1 = engine.placeOrder(Side.BUY,100,10);
-        OrderResult r2 = engine.placeOrder(Side.BUY,100,10);
-        OrderResult r3 = engine.placeOrder(Side.BUY,100,10);
+        OrderResult r1 = engine.placeLimitOrder(Side.BUY,100,10);
+        OrderResult r2 = engine.placeLimitOrder(Side.BUY,100,10);
+        OrderResult r3 = engine.placeLimitOrder(Side.BUY,100,10);
         CancellationResult result = engine.cancelOrder(r2.orderId());
         List<Order> orders = book.ordersAtAPrice(100,Side.BUY);
         assertEquals(2,orders.size());
@@ -46,9 +46,9 @@ public class CancelOrderTest {
     public void cancelFirstAndLastOfThreeOrdersInAList(){
         MatchingEngine engine = new MatchingEngine();
         OrderBook book = engine.getOrderBook();
-        OrderResult r1 = engine.placeOrder(Side.BUY,100,10);
-        OrderResult r2 = engine.placeOrder(Side.BUY,100,10);
-        OrderResult r3 = engine.placeOrder(Side.BUY,100,10);
+        OrderResult r1 = engine.placeLimitOrder(Side.BUY,100,10);
+        OrderResult r2 = engine.placeLimitOrder(Side.BUY,100,10);
+        OrderResult r3 = engine.placeLimitOrder(Side.BUY,100,10);
         CancellationResult result1 = engine.cancelOrder(r1.orderId());
         CancellationResult result2 = engine.cancelOrder(r3.orderId());
         List<Order> orders = book.ordersAtAPrice(100,Side.BUY);
@@ -59,7 +59,7 @@ public class CancelOrderTest {
     public void unknownIdKeepsTheBookUnchanged(){
         MatchingEngine engine = new MatchingEngine();
         OrderBook book = engine.getOrderBook();
-        OrderResult r1 = engine.placeOrder(Side.BUY,100,10);
+        OrderResult r1 = engine.placeLimitOrder(Side.BUY,100,10);
         CancellationResult result1 = engine.cancelOrder(125);
         assertEquals(CancellationStatus.NOT_FOUND,result1.cancellationStatus());
         assertEquals(125,result1.orderId());
@@ -73,7 +73,7 @@ public class CancelOrderTest {
     public void sameIdTwiceIsNotFound(){
         MatchingEngine engine = new MatchingEngine();
         OrderBook book = engine.getOrderBook();
-        OrderResult r1 = engine.placeOrder(Side.BUY,100,10);
+        OrderResult r1 = engine.placeLimitOrder(Side.BUY,100,10);
         CancellationResult result1 = engine.cancelOrder(r1.orderId());
         assertEquals(CancellationStatus.CANCELLED,result1.cancellationStatus());
         CancellationResult result2 = engine.cancelOrder(r1.orderId());
@@ -90,8 +90,8 @@ public class CancelOrderTest {
     @Test
     public void orderThatTradedAwayCannotBeCancelled(){
         MatchingEngine engine = new MatchingEngine();
-        OrderResult sell = engine.placeOrder(Side.SELL,100,10);      // id 1, rests
-        OrderResult buy = engine.placeOrder(Side.BUY,100,10);        // id 2, fills the sell
+        OrderResult sell = engine.placeLimitOrder(Side.SELL,100,10);      // id 1, rests
+        OrderResult buy = engine.placeLimitOrder(Side.BUY,100,10);        // id 2, fills the sell
         assertEquals(List.of(new Trade(2,1,100,10)),buy.tradeList());
         CancellationResult resting = engine.cancelOrder(sell.orderId());
         assertEquals(CancellationStatus.NOT_FOUND,resting.cancellationStatus());
@@ -107,10 +107,10 @@ public class CancelOrderTest {
     @Test
     public void cancelledOrderIsNotMatched(){
         MatchingEngine engine = new MatchingEngine();
-        OrderResult sell = engine.placeOrder(Side.SELL,100,10);      // id 1
+        OrderResult sell = engine.placeLimitOrder(Side.SELL,100,10);      // id 1
         CancellationResult cancelled = engine.cancelOrder(sell.orderId());
         assertEquals(CancellationStatus.CANCELLED,cancelled.cancellationStatus());
-        OrderResult buy = engine.placeOrder(Side.BUY,100,10);        // id 2
+        OrderResult buy = engine.placeLimitOrder(Side.BUY,100,10);        // id 2
         assertEquals(List.of(),buy.tradeList());
         assertEquals(OrderStatus.NEW,buy.orderStatus());
         assertEquals(10,buy.remainingQuantity());
@@ -122,8 +122,8 @@ public class CancelOrderTest {
     @Test
     public void cancelingAPartlyFilledOrderCancelsOnlyTheRemainder(){
         MatchingEngine engine = new MatchingEngine();
-        OrderResult sell = engine.placeOrder(Side.SELL,100,10);      // id 1
-        OrderResult buy = engine.placeOrder(Side.BUY,100,4);         // id 2, takes 4 of the 10
+        OrderResult sell = engine.placeLimitOrder(Side.SELL,100,10);      // id 1
+        OrderResult buy = engine.placeLimitOrder(Side.BUY,100,4);         // id 2, takes 4 of the 10
         assertEquals(List.of(new Trade(2,1,100,4)),buy.tradeList());
         CancellationResult result = engine.cancelOrder(sell.orderId());
         assertEquals(CancellationStatus.CANCELLED,result.cancellationStatus());
