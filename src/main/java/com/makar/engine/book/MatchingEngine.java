@@ -25,9 +25,9 @@ public class MatchingEngine {
     OrderBook getOrderBook() {
         return orderBook;
     }
-    public OrderResult placeOrder(Side side,
-                                  long price,
-                                  int quantity){
+    public OrderResult placeLimitOrder(Side side,
+                                       long price,
+                                       int quantity){
         Order order = new Order(
                 nextOrderId, OrderType.LIMIT,
                 side,
@@ -97,5 +97,49 @@ public class MatchingEngine {
 
     public CancellationResult cancelOrder(long orderId){
         return  orderBook.cancelOrder(orderId);
+    }
+
+    public OrderResult placeMarketOrder(Side side , int quantity){
+        Order order = new Order(
+                nextOrderId,
+                OrderType.MARKET,
+                side,
+                0,
+                quantity,
+                nextArrivalNumber
+        );
+        List<Trade> trades = new ArrayList<>();
+        while(order.getRemainingQuantity() > 0){
+            Optional<Order> optionalOrder = orderBook.peekFirstOrderAtBestPrice(getOppositeSide(side));
+            if(optionalOrder.isEmpty()){
+                break;
+            }
+            Order restingOrder = optionalOrder.get();
+            int tradeQuantity = Math.min(order.getRemainingQuantity(),restingOrder.getRemainingQuantity());
+            long tradePrice = restingOrder.getOrderPrice();
+            trades.add(new Trade(
+                    order.getOrderSide() == Side.BUY ? order.getOrderId() : restingOrder.getOrderId(),
+                    order.getOrderSide() == Side.SELL ? order.getOrderId() : restingOrder.getOrderId(),
+                    tradePrice,
+                    tradeQuantity
+            ));
+            order.fill(tradeQuantity);
+            restingOrder.fill(tradeQuantity);
+            if(restingOrder.isFilled()){
+                long removedId = orderBook.removeFirstOrderAtBestPrice(restingOrder.getOrderSide());
+                if(removedId != restingOrder.getOrderId()){
+                    throw new IllegalStateException("Incorrect Order has been removed");
+                }
+            }
+        }
+        nextOrderId++;
+        nextArrivalNumber++;
+        OrderStatus orderStatus;
+        if(order.isFilled()){
+            orderStatus = OrderStatus.FILLED;
+        }else{
+            orderStatus = OrderStatus.DROPPED;
+        }
+        return new OrderResult(order.getOrderId(), Collections.unmodifiableList(trades),order.getRemainingQuantity(), orderStatus);
     }
 }

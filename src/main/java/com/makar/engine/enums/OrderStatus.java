@@ -6,5 +6,7 @@ public enum OrderStatus {
     //some of the order was satisfied with a trade and the remaining incoming order was rested
     PARTIALLY_FILLED,
     //the order was completely filled and nothing was rested
-    FILLED
+    FILLED,
+    //market order leftover was discarded, nothing rests
+    DROPPED
 }
