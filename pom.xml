@@ -11,5 +11,6 @@
 
     <modules>
         <module>engine</module>
+        <module>api</module>
     </modules>
 </project>
