@@ -26,4 +26,7 @@ public class PaiseConverter {
         }
         return pricePaise;
     }
+    public BigDecimal toRupees(long price){
+        return BigDecimal.valueOf(price,2);
+    }
 }

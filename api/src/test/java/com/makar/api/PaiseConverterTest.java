@@ -72,4 +72,10 @@ public class PaiseConverterTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new PaiseConverter(-5));
     }
+
+    @Test
+    public void testToRupees(){
+        assertEquals(new BigDecimal("100.05"),converter.toRupees(10005L));
+        assertEquals(new BigDecimal("100.00"),converter.toRupees(10000L));
+    }
 }
